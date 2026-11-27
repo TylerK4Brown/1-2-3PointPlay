@@ -42,7 +42,6 @@ def display_data_nfl (data):
         
     if "point_selections" not in st.session_state:
         st.session_state.point_selections = []
-        st.session_state.point_selections = []
 
     # load hacky CSS that messes with the expander element display
     load_css_gamedisplay()

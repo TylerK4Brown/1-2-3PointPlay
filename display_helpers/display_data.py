@@ -273,7 +273,14 @@ def handle_change(changed_key, game_info):
                 same_id = True
                 # check if the key type is points or spread and update the appropriate value in the session state
                 if key_type == "points":
+                    point_value_to_remove = existing_pick['point_value']
                     existing_pick['point_value'] = value_of_pick
+                    # Add this to the running list of selected point values
+                    # Remove the old point value from the list if it is still in that running list
+                    if value_of_pick is not None and value_of_pick not in st.session_state.point_selections:
+                        st.session_state.point_selections.append(value_of_pick)
+                    if point_value_to_remove in st.session_state.point_selections:
+                        st.session_state.point_selections.remove(point_value_to_remove)
                     break
                 elif key_type == "spread":
                     existing_pick['spread_pick'] = value_of_pick
@@ -285,6 +292,7 @@ def handle_change(changed_key, game_info):
         # If the user selects a point value that has already been selected for a different game:
         # 1. Pop the old pick from the session state list
         # 2. Reset the button states for the old pick to None (deselects the button on the frontend)
+        print(f"CURRENT POINT STORAGE: {st.session_state.point_selections} AND THE CURRENT VALUE OF PICK: {value_of_pick}")
         if value_of_pick is not None:
             if key_type == "points" and value_of_pick in st.session_state.point_selections:
                 # print("different games with the same point value assignment - pop the old pick from the list")
@@ -313,8 +321,6 @@ def handle_change(changed_key, game_info):
                     
                 if recrafted_key_spread:
                     st.session_state[recrafted_key_spread] = None
-                st.session_state.point_selections.remove(value_of_pick)
-                print(st.session_state.point_selections)
                     
         # if there is no duplicate, append it to the running list of picks
         # print(f"NEW ENTRY for game_id: {game_id} with button_id: {button_id} HOME_TEAM: {home_team_name} AWAY_TEAM: {away_team_name}")
@@ -331,11 +337,9 @@ def handle_change(changed_key, game_info):
                 start_time,
                 original_spread
             )
-            if key_type == "points" and value_of_pick is not None:
+            if key_type == "points" and value_of_pick is not None and value_of_pick not in st.session_state.point_selections:
                 st.session_state.point_selections.append(value_of_pick)
-                print(st.session_state.point_selections)
             
-    
     # print for debugging purposes
     print("\n\n -------NEW ENTRY-------")
     print(json.dumps(st.session_state.point_picks, indent=2))
